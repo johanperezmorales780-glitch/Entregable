@@ -2,51 +2,51 @@
 
 ## 1. ENTREGABLES
 
-Debes preparar **3 archivos** para tu entrega final (usando como ejemplo `ApellidoNombre` y `Matricula`, por ejemplo `PerezMoralesJohan_20260001`):
+Debes preparar **3 archivos** para tu entrega final:
 
-1. **`PerezMoralesJohan_20260001_Reporte_DadoDoradoDB.pdf`**
+1. **`PIA_PerezMoralesJohanValente_2254047.pdf`**
    - Documento técnico formal con la estructura solicitada (Portada, modelo relacional, descripción, planes de instalación y reversa, decisiones de diseño y documentación de los 11 objetos programados).
-2. **`PerezMoralesJohan_20260001_Instalacion_DadoDoradoDB.zip`**
-   - Paquete comprimido (sin carpetas internas) con todos los scripts `.sql` numerados para crear la base de datos, tablas, datos iniciales y objetos programados en orden.
-3. **`PerezMoralesJohan_20260001_Reversa_DadoDoradoDB.zip`**
+2. **`Instalacion_PerezMoralesJohanValente_2254047.zip`**
+   - Paquete comprimido (sin carpetas internas) con todos los scripts `.sql` numerados para crear la base de datos, las 5 tablas, los datos iniciales correspondientes y los 11 objetos programados en orden.
+3. **`Reversa_PerezMoralesJohanValente_2254047.zip`**
    - Paquete comprimido (sin carpetas internas) con los scripts `.sql` para revertir la instalación de forma limpia y segura.
 
 ---
 
 ## 2. PAQUETE DE INSTALACIÓN
 
-Ejecuta los scripts en este orden estricto de dependencia:
+Ejecuta los scripts en este orden estricto de dependencia (son 5 tablas; la tabla del histórico de precios **no** lleva script de `INSERT` porque arranca vacía, por lo que solo van 4 scripts de carga inicial):
 
 1. `01-create-database.sql`
-2. `02-create-table-catalogo.sql` *(nombre genérico según tu deducción)*
-3. `03-create-table-entidad-base.sql` *(nombre genérico según tu deducción)*
-4. `04-create-table-hecho.sql` *(nombre genérico según tu deducción)*
-5. `05-create-table-historico.sql` *(nombre genérico según tu deducción)*
-6. `06-insert-catalogo.sql`
-7. `07-insert-entidad-base.sql`
-8. `08-insert-hecho.sql`
-9. `09-usp_insertarCliente.sql`
-10. `10-usp_darDeBajaCliente.sql`
-11. `11-usp_insertarJuegoMesa.sql`
-12. `12-usp_actualizarPrecioJuegoMesa.sql`
-13. `13-usp_registrarRenta.sql`
-14. `14-usp_obtenerRentasPorFecha.sql`
-15. `15-ufn_totalCobradoJuegoMesa.sql`
-16. `16-ufn_nivelCliente.sql`
-17. `17-vw_DetalleRenta.sql`
-18. `18-vw_ResumenJuegoMesa.sql`
-19. `19-trg_registrarHistoricoPrecio.sql`
+2. `02-create-table-...sql`
+3. `03-create-table-...sql`
+4. `04-create-table-...sql`
+5. `05-create-table-...sql`
+6. `06-create-table-...sql`
+7. `07-insert-...sql`
+8. `08-insert-...sql`
+9. `09-insert-...sql`
+10. `10-insert-...sql`
+11. `11-usp_insertarCliente.sql`
+12. `12-usp_darDeBajaCliente.sql`
+13. `13-usp_insertarJuegoMesa.sql`
+14. `14-usp_actualizarPrecioJuegoMesa.sql`
+15. `15-usp_registrarRenta.sql`
+16. `16-usp_obtenerRentasPorFecha.sql`
+17. `17-ufn_totalCobradoJuegoMesa.sql`
+18. `18-ufn_nivelCliente.sql`
+19. `19-vw_DetalleRenta.sql`
+20. `20-vw_ResumenJuegoMesa.sql`
+21. `21-trg_registrarHistoricoPrecio.sql`
 
-> **Regla de los scripts de objetos (09 a 19):** Cada archivo debe contener **únicamente la cabecera y el `CREATE` del objeto**. **No** incluyas `USE`, **no** incluyas `GO` y **no** incluyas casos de prueba dentro de esos archivos.
+> **Regla de los scripts de objetos (11 a 21):** Cada archivo debe contener **únicamente la cabecera y el `CREATE` del objeto**. **No** incluyas `USE`, **no** incluyas `GO` y **no** incluyas casos de prueba dentro de esos archivos.
 
 ### Ejemplo de cabecera para scripts de objetos
 
 ```text
--- =============================================
--- Tema:        [Nombre del módulo o regla, ej. Gestión de clientes]
--- Descripción: [Qué hace el objeto en una o dos líneas]
--- Autor:       [ApellidoNombre - Matricula]
--- =============================================
+-- Tema:        PIA - DadoDoradoDB
+-- Descripción: Procedimiento usp_insertarCliente
+-- Autor:       Perez Morales Johan Valente (2254047)
 ```
 
 ---
@@ -54,24 +54,24 @@ Ejecuta los scripts en este orden estricto de dependencia:
 ## 3. PAQUETE DE REVERSA
 
 1. **`01-drop-tables.sql`**
-   - Elimina las tablas de `DadoDoradoDB` en **orden inverso de llaves foráneas** (primero tablas dependientes/hecho/histórico, al final catálogos o tablas base) para evitar conflictos de integridad referencial.
+   - Elimina las 5 tablas de `DadoDoradoDB` en **orden inverso de llaves foráneas** (primero tablas dependientes/hecho/histórico, al final catálogos o tablas base) para evitar conflictos de integridad referencial.
 2. **`02-drop-database.sql`**
    - Elimina por completo la base de datos `DadoDoradoDB` una vez que ya no está en uso.
 
-> **Nota importante en SSMS:** Antes de ejecutar `02-drop-database.sql` (o borrar `DadoDoradoDB`), **selecciona otra base de datos** (por ejemplo `master`) en la barra/contexto de SQL Server Management Studio; de lo contrario, SSMS bloqueará o fallará al intentar eliminar la base activa.
+> **Nota importante en SSMS:** Antes de ejecutar `02-drop-database.sql` (o borrar `DadoDoradoDB`), **selecciona otra base de datos** (por ejemplo `master`) en SQL Server Management Studio; de lo contrario, SSMS bloqueará o fallará al intentar eliminar la base activa.
 
 ---
 
 ## 4. ORGANIZACIÓN DEL PDF
 
-Usa exactamente estos títulos y este orden:
+Usa exactamente estos títulos y este orden en `PIA_PerezMoralesJohanValente_2254047.pdf`:
 
 ### Portada
 - Qué escribir: Datos de la institución, materia (Base de Datos II), proyecto (PIA — *El Dado Dorado* / `DadoDoradoDB`), nombre completo, matrícula, grupo, tutor/profesor y fecha.
 - Plantilla:
   - **Institución / Materia:** [Completar]
   - **Proyecto:** PIA — El Dado Dorado (`DadoDoradoDB`)
-  - **Alumno:** [ApellidoNombre] | **Matrícula:** [Matricula]
+  - **Alumno:** Perez Morales Johan Valente | **Matrícula:** 2254047
   - **Fecha:** [AAAA-MM-DD]
 
 ### 1. Modelo relacional
@@ -89,7 +89,25 @@ Usa exactamente estos títulos y este orden:
 | :---: | :--- | :--- |
 | 1 | `01-create-database.sql` | [Describir] |
 | 2 | `02-create-table-...sql` | [Describir] |
-| ... | ... | [Describir] |
+| 3 | `03-create-table-...sql` | [Describir] |
+| 4 | `04-create-table-...sql` | [Describir] |
+| 5 | `05-create-table-...sql` | [Describir] |
+| 6 | `06-create-table-...sql` | [Describir] |
+| 7 | `07-insert-...sql` | [Describir] |
+| 8 | `08-insert-...sql` | [Describir] |
+| 9 | `09-insert-...sql` | [Describir] |
+| 10 | `10-insert-...sql` | [Describir] |
+| 11 | `11-usp_insertarCliente.sql` | [Describir] |
+| 12 | `12-usp_darDeBajaCliente.sql` | [Describir] |
+| 13 | `13-usp_insertarJuegoMesa.sql` | [Describir] |
+| 14 | `14-usp_actualizarPrecioJuegoMesa.sql` | [Describir] |
+| 15 | `15-usp_registrarRenta.sql` | [Describir] |
+| 16 | `16-usp_obtenerRentasPorFecha.sql` | [Describir] |
+| 17 | `17-ufn_totalCobradoJuegoMesa.sql` | [Describir] |
+| 18 | `18-ufn_nivelCliente.sql` | [Describir] |
+| 19 | `19-vw_DetalleRenta.sql` | [Describir] |
+| 20 | `20-vw_ResumenJuegoMesa.sql` | [Describir] |
+| 21 | `21-trg_registrarHistoricoPrecio.sql` | [Describir] |
 
 ### 4. Plan de reversa
 - Qué escribir: Tabla con los scripts de reversa y la advertencia de contexto en SSMS.
@@ -123,14 +141,15 @@ Usa exactamente estos títulos y este orden:
 
 | Criterio | Evidencia completa | Evidencia suficiente | Evidencia débil | Sin evidencia |
 | :--- | :--- | :--- | :--- | :--- |
-| **Conocimientos** (3/2/1/0) | **3 pts:** Domina reglas de integridad, normalización, alcance de objetos y convenciones sin contradicciones. | **2 pts:** Comprende la base del modelo y objetos, con imprecisiones menores en justificaciones. | **1 pt:** Muestra confusiones conceptuales relevantes en diseño o reglas de negocio. | **0 pts:** No demuestra comprensión del caso ni del modelo. |
-| **Habilidades** (5/4/3/0) | **5 pts:** Instalación limpia sin errores, todos los 11 objetos cumplen sus criterios de aceptación y reversa completa. | **4 pts:** Instalación funcional; algún detalle menor de forma o documentación no afecta la ejecución core. | **3 pts:** Errores de ejecución, orden o **al menos un criterio de aceptación que falla** en algún objeto. | **0 pts:** No instala, no ejecuta o carece de scripts funcionales. |
-| **Actitudes/Valores** (2/1/0/0) | **2 pts:** Entrega puntual, respeta restricciones de datos, nombres exactos y estructura de archivos. | **1 pt:** Cumple la entrega con descuidos menores en empaquetado o nomenclatura. | **0 pts:** Ignora restricciones solicitadas o entrega incompleta/desordenada. | **0 pts:** No entrega. |
+| **Conocimientos** (3/2/1/0) | **3 pts:** Explica qué hace **y por qué** cada tabla y cada objeto. | **2 pts:** Explica qué hace, pero no por qué. | **1 pt:** Explicación escasa o que no coincide con el código. | **0 pts:** No entregó. |
+| **Habilidades** (5/4/3/0) | **5 pts:** La instalación se ejecuta tal cual y los 11 objetos cumplen todos sus criterios de aceptación. | **4 pts:** La instalación se ejecuta tal cual, pero algún objeto no cumple todos sus criterios o no se crea. | **3 pts:** Se crean menos de 6 de los 11 objetos, o la instalación no se ejecuta tal cual. | **0 pts:** No entregó. |
+| **Actitudes/Valores** (2/1/0/0) | **2 pts:** Entrega a tiempo y con la forma pedida. | **1 pt:** Cumple la forma solo en parte. | **0 pts:** No cumple la forma pedida. | **0 pts:** No entregó. |
 
+- **Aclaración clave en Habilidades:** Basta que **un solo criterio de aceptación de un solo objeto falle** para bajar de **Evidencia completa (5 pts)** a **Evidencia suficiente (4 pts)**, no a evidencia débil.
 - **Qué te baja puntos en palabras simples:**
-  - *Conocimientos:* Inventar reglas que contradicen el caso (por ejemplo, permitir descuentos de membresía o borrar clientes en vez de darlos de baja).
-  - *Habilidades:* Que un script falle en orden, que falte el histórico automático o que **un solo criterio de aceptación falle en cualquiera de los 11 objetos** (eso ya te baja de nivel en Habilidades).
-  - *Actitudes/Valores:* Usar nombres de archivo incorrectos, meter carpetas dentro del ZIP o incluir `USE`/`GO`/pruebas dentro de los scripts de objetos.
+  - *Conocimientos:* Limitarse a describir el `CREATE` o las columnas sin justificar el porqué de las decisiones, o dar explicaciones que no coinciden con lo programado.
+  - *Habilidades:* Que falle un criterio en algún objeto, que falte crear algún objeto o que el paquete no corra tal cual en instalación limpia.
+  - *Actitudes/Valores:* Entregar tarde, usar nombres de archivos incorrectos, incluir carpetas dentro del ZIP o poner `USE`/`GO`/pruebas dentro de los scripts de objetos.
 
 ---
 
@@ -152,19 +171,19 @@ Usa exactamente estos títulos y este orden:
 - [ ] Instalación limpia ejecutada de principio a fin sin errores
 - [ ] Casos de prueba corridos y documentados
 - [ ] Reversa ejecutada y confirmado que `DadoDoradoDB` desaparece
-- [ ] ZIP creados **sin carpetas** internas (archivos directo en la raíz del ZIP)
-- [ ] Nombres de archivo exactos con `ApellidoNombre` y `Matricula`
+- [ ] `Instalacion_PerezMoralesJohanValente_2254047.zip` y `Reversa_PerezMoralesJohanValente_2254047.zip` creados **sin carpetas** internas
+- [ ] Nombres exactos: `PIA_PerezMoralesJohanValente_2254047.pdf`, `Instalacion_PerezMoralesJohanValente_2254047.zip` y `Reversa_PerezMoralesJohanValente_2254047.zip`
 
 ---
 
 ## 7. ORDEN DE TRABAJO RECOMENDADO
 
 1. Leer el caso y fijar las reglas de negocio (incluido el cálculo dinámico del total de `Renta`).
-2. Deducir entidades, relaciones, llaves y restricciones del modelo relacional.
+2. Deducir las 5 tablas, relaciones, llaves y restricciones del modelo relacional.
 3. Validar el diseño con tu tutor antes de escribir scripts masivos.
-4. Preparar los scripts de creación de base de datos y tablas en orden de dependencia.
-5. Preparar los scripts de inserción respetando todas las restricciones de datos iniciales.
-6. Redactar los 11 objetos programados (cabecera + `CREATE`, sin `USE`, `GO` ni pruebas).
+4. Preparar `01-create-database.sql` y los 5 scripts `NN-create-table-...sql` en orden de dependencia.
+5. Preparar los 4 scripts `NN-insert-...sql` (sin insertar en la tabla histórica, que arranca vacía).
+6. Redactar los 11 objetos programados (cabecera sin `=====` + `CREATE`, sin `USE`, `GO` ni pruebas).
 7. Armar el paquete de reversa y probar el ciclo completo: instalar -> probar -> revertir -> verificar borrado.
-8. Redactar el PDF siguiendo exactamente los 7 apartados (Portada a 6) y revisar checklists.
-9. Empaquetar los dos ZIP sin carpetas y verificar nombres finales.
+8. Redactar `PIA_PerezMoralesJohanValente_2254047.pdf` siguiendo exactamente Portada y apartados 1 a 6, y revisar checklists.
+9. Empaquetar los dos ZIP sin carpetas y verificar los nombres finales.
