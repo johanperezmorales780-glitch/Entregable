@@ -1,115 +1,85 @@
-# Ficha 03 — `usp_insertarJuegoMesa`
+# DadoDorado — Objeto 03 de 11: `usp_insertarJuegoMesa`
 
-**Tipo:** Procedimiento almacenado
+**Alumno:** Francis
+**Objeto a crear:** Procedimiento almacenado `usp_insertarJuegoMesa`
 
-**Base de datos:** `DadoDoradoDB`
+---
 
-## 1. Historia de usuario
+## Historia de usuario
 
-Como administrador de la ludoteca *El Dado Dorado*, quiero registrar un juego de mesa nuevo con su nombre, tema, duración en minutos y precio de renta vigente mayor a cero, para ampliar el catálogo sin duplicar nombres ni afectar el histórico de precios.
+**Como** administrador de la ludoteca *El Dado Dorado*, **quiero** registrar un juego de mesa nuevo con su nombre, tema, duración y precio vigente, **para** ampliar el catálogo disponible para rentas sin duplicar títulos ni registrar valores inválidos.
 
-## 2. Firma
+## Contexto
 
-* **Nombre:** `usp_insertarJuegoMesa`
+En *El Dado Dorado*, el nombre del juego de mesa es único y no se puede repetir. Tanto la duración en minutos como el precio de renta deben ser mayores a cero (y no nulos). Todo juego nuevo se registra activo (`Activo = 1`), y al tratarse de un alta inicial no se escribe nada en `HistoricoPrecio`, ya que ese histórico solo se llena mediante el trigger cuando cambia el precio de un juego que ya existe.
 
-* **Parámetros:**
+## Tu tarea
 
-  * `@NombreJuego VARCHAR(100)`
+Crea un procedimiento almacenado llamado exactamente `usp_insertarJuegoMesa` que valide las reglas de arriba y, si todo es correcto, registre el juego de mesa.
 
-  * `@Tema VARCHAR(100)`
+## Firma del procedimiento
 
-  * `@DuracionMinutos INT`
+**Parámetros:**
 
-  * `@PrecioRenta DECIMAL(10,2)`
+| Parámetro | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `@NombreJuego` | `VARCHAR(100)` | Nombre único del juego de mesa (no puede ser `NULL`, `''` ni solo espacios). |
+| `@Tema` | `VARCHAR(100)` | Temática o categoría del juego (no puede ser `NULL`, `''` ni solo espacios). |
+| `@DuracionMinutos` | `INT` | Duración estimada de partida en minutos (debe ser mayor a cero). |
+| `@PrecioRenta` | `DECIMAL(10,2)` | Precio vigente de renta por unidad (debe ser mayor a cero). |
 
-## 3. Validaciones en orden
+**Validaciones y códigos de salida:**
 
-Se considera vacío `NULL`, `''` o una cadena compuesta únicamente por espacios (tras aplicar `LTRIM(RTRIM(...))`). Las validaciones se resuelven como *guard clauses* en este orden exacto:
+| Orden | Validación | ErrCodigo | ErrMensaje |
+| :---: | :--- | :---: | :--- |
+| 1 | Nombre obligatorio o vacío (`NULL`, `''` o solo espacios tras `LTRIM(RTRIM(...))`) | `'000001'` | `'El nombre del juego es obligatorio.'` |
+| 2 | Tema obligatorio o vacío (`NULL`, `''` o solo espacios tras `LTRIM(RTRIM(...))`) | `'000002'` | `'El tema del juego es obligatorio.'` |
+| 3 | Duración inválida (`NULL` o `<= 0`) | `'000003'` | `'La duración debe ser mayor a cero.'` |
+| 4 | Precio inválido (`NULL` o `<= 0`) | `'000004'` | `'El precio de renta debe ser mayor a cero.'` |
+| 5 | Nombre de juego duplicado (en `JuegoMesa.NombreJuego`) | `'000005'` | `'Ya existe un juego de mesa con ese nombre.'` |
+| — | Todo correcto | `'000000'` | `'Juego de mesa registrado correctamente.'` |
 
-1. **Nombre obligatorio o vacío**
+## Criterios de aceptación
 
-   * `ErrCodigo`: `'000001'`
+- [ ] El procedimiento se llama exactamente `usp_insertarJuegoMesa` y recibe los parámetros `@NombreJuego`, `@Tema`, `@DuracionMinutos` y `@PrecioRenta` con los tipos indicados.
+- [ ] Las validaciones se implementan como *guard clauses* en el orden exacto de la tabla (`000001` a `000005`).
+- [ ] Si una validación falla, regresa `ErrCodigo` y `ErrMensaje` mediante un `SELECT` y termina inmediatamente con `RETURN`, sin insertar nada en `JuegoMesa`.
+- [ ] La validación de vacío para nombre y tema contempla `NULL`, `''` y cadenas compuestas únicamente por espacios.
+- [ ] Si todas las validaciones pasan, inserta en `JuegoMesa` con `Activo = 1`.
+- [ ] No inserta filas en `HistoricoPrecio` ni modifica `Renta` ni almacena totales calculados.
+- [ ] En caso de éxito, regresa `ErrCodigo = '000000'` y `ErrMensaje = 'Juego de mesa registrado correctamente.'`.
 
-   * `ErrMensaje`: `'El nombre del juego es obligatorio.'`
+**Sugerencia** (no se califica): Para validar, guarda el dato en una variable con `SELECT ... FROM ... WHERE` y revísala con `IF @variable IS NULL` / `IS NOT NULL`.
 
-2. **Tema obligatorio o vacío**
+## Casos de prueba
 
-   * `ErrCodigo`: `'000002'`
+Parten de una instalación limpia (que ya contiene los 6 juegos definidos y demás datos iniciales, por lo que no se deben afirmar totales globales de filas; las verificaciones filtran por `NombreJuego = 'Juego de Prueba'`). Ejecútalos en orden.
 
-   * `ErrMensaje`: `'El tema del juego es obligatorio.'`
+```sql
+-- Caso 1: Éxito (000000) — Registro válido de 'Juego de Prueba'
+EXEC usp_insertarJuegoMesa 'Juego de Prueba', 'Aventura', 60, 100.00;
 
-3. **Duración inválida** (`NULL` o `<= 0`)
+-- Caso 2: Error 000001 — Nombre vacío
+EXEC usp_insertarJuegoMesa '', 'Aventura', 60, 100.00;
 
-   * `ErrCodigo`: `'000003'`
+-- Caso 3: Error 000002 — Tema con solo espacios
+EXEC usp_insertarJuegoMesa 'Otro Juego', '   ', 60, 100.00;
 
-   * `ErrMensaje`: `'La duración debe ser mayor a cero.'`
+-- Caso 4: Error 000003 — Duración 0
+EXEC usp_insertarJuegoMesa 'Otro Juego', 'Aventura', 0, 100.00;
 
-4. **Precio inválido** (`NULL` o `<= 0`)
+-- Caso 5: Error 000004 — Precio 0.00
+EXEC usp_insertarJuegoMesa 'Otro Juego', 'Aventura', 60, 0.00;
 
-   * `ErrCodigo`: `'000004'`
+-- Caso 6: Error 000005 — Nombre duplicado ('Juego de Prueba')
+EXEC usp_insertarJuegoMesa 'Juego de Prueba', 'Aventura', 60, 100.00;
+```
 
-   * `ErrMensaje`: `'El precio de renta debe ser mayor a cero.'`
-
-5. **Nombre de juego duplicado** (verificando que no exista ya en `JuegoMesa.NombreJuego`)
-
-   * `ErrCodigo`: `'000005'`
-
-   * `ErrMensaje`: `'Ya existe un juego de mesa con ese nombre.'`
-
-## 4. Criterios de aceptación
-
-1. Si falla cualquiera de las *guard clauses* en el orden definido (`000001` a `000005`), el procedimiento devuelve el `ErrCodigo` y `ErrMensaje` correspondiente, no inserta ninguna fila en `JuegoMesa` y sale con `RETURN`.
-
-2. Si todas las validaciones pasan, inserta una fila en `JuegoMesa` con `NombreJuego`, `Tema`, `DuracionMinutos`, `PrecioRenta` y `Activo = 1`.
-
-3. Al tratarse de un registro inicial del juego y no de un cambio de precio, **no** se inserta ningún registro en `HistoricoPrecio`.
-
-4. No se modifica `Renta` ni se almacena ningún total calculado.
-
-5. En caso de éxito, devuelve `ErrCodigo = '000000'` y `ErrMensaje = 'Juego de mesa registrado correctamente.'`.
-
-## 5. Ejemplo del resultado esperado
-
-| ErrCodigo | ErrMensaje | 
-| ----- | ----- | 
-| `000000` | Juego de mesa registrado correctamente. | 
-
-## 6. Casos de prueba
-
-Parten de una instalación limpia de `DadoDoradoDB` (que ya contiene los 6 juegos de mesa y demás datos iniciales, por lo que no se deben afirmar totales globales de filas) y se ejecutan en orden:
-
-1. **Éxito — registro de `'Juego de Prueba'`**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = 'Juego de Prueba', @Tema = 'Aventura', @DuracionMinutos = 60, @PrecioRenta = 100.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000000'`, `ErrMensaje = 'Juego de mesa registrado correctamente.'`; al consultar `JuegoMesa` filtrando `WHERE NombreJuego = 'Juego de Prueba'`, existe 1 fila con `Tema = 'Aventura'`, `DuracionMinutos = 60`, `PrecioRenta = 100.00` y `Activo = 1`. En `HistoricoPrecio` no existe ningún registro asociado a ese `IdJuegoMesa`.
-
-2. **Error `000001` — nombre vacío**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = '', @Tema = 'Aventura', @DuracionMinutos = 60, @PrecioRenta = 100.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000001'`, `ErrMensaje = 'El nombre del juego es obligatorio.'`; sin cambios en `JuegoMesa`.
-
-3. **Error `000002` — tema de solo espacios**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = 'Juego Sin Tema', @Tema = '     ', @DuracionMinutos = 60, @PrecioRenta = 100.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000002'`, `ErrMensaje = 'El tema del juego es obligatorio.'`; al consultar `JuegoMesa` filtrando `WHERE NombreJuego = 'Juego Sin Tema'`, no existe fila.
-
-4. **Error `000003` — duración `0`**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = 'Juego Duracion Cero', @Tema = 'Aventura', @DuracionMinutos = 0, @PrecioRenta = 100.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000003'`, `ErrMensaje = 'La duración debe ser mayor a cero.'`; al consultar `JuegoMesa` filtrando `WHERE NombreJuego = 'Juego Duracion Cero'`, no existe fila.
-
-5. **Error `000004` — precio `0.00`**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = 'Juego Precio Cero', @Tema = 'Aventura', @DuracionMinutos = 60, @PrecioRenta = 0.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000004'`, `ErrMensaje = 'El precio de renta debe ser mayor a cero.'`; al consultar `JuegoMesa` filtrando `WHERE NombreJuego = 'Juego Precio Cero'`, no existe fila.
-
-6. **Error `000005` — intento de insertar otra vez `'Juego de Prueba'`**
-
-   * **Ejecución:** `EXEC usp_insertarJuegoMesa @NombreJuego = 'Juego de Prueba', @Tema = 'Estrategia', @DuracionMinutos = 90, @PrecioRenta = 120.00;`
-
-   * **Resultado esperado:** `ErrCodigo = '000005'`, `ErrMensaje = 'Ya existe un juego de mesa con ese nombre.'`; al consultar `JuegoMesa` filtrando `WHERE NombreJuego = 'Juego de Prueba'`, sigue existiendo únicamente 1 fila con los valores originales (`'Aventura'`, `60`, `100.00`, `Activo = 1`).
+| Caso | ErrCodigo | ErrMensaje |
+| :--- | :---: | :--- |
+| 1. Registro válido (`Juego de Prueba`) | `'000000'` | `'Juego de mesa registrado correctamente.'` |
+| 2. Nombre vacío (`''`) | `'000001'` | `'El nombre del juego es obligatorio.'` |
+| 3. Tema con solo espacios | `'000002'` | `'El tema del juego es obligatorio.'` |
+| 4. Duración `0` | `'000003'` | `'La duración debe ser mayor a cero.'` |
+| 5. Precio `0.00` | `'000004'` | `'El precio de renta debe ser mayor a cero.'` |
+| 6. Nombre duplicado (`Juego de Prueba`) | `'000005'` | `'Ya existe un juego de mesa con ese nombre.'` |
